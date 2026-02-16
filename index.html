@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width:device-width, initial-scale=1.0">
+    <title>Sistema de Chamados - J3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #fef3c7 100%); min-height: 100vh; color: #1e3a8a; line-height: 1.6; }
+        .navbar { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; padding: 1rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+        .nav-brand { font-size: 1.25rem; font-weight: bold; }
+        .nav-menu { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-link { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
+        .nav-link:hover { background: rgba(255,255,255,0.2); }
+        .nav-user { font-weight: 500; }
+        .main-content { padding: 0; }
+        .hide { display: none !important; }
+        .login-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #fbbf24 100%); }
+        .login-box { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; margin: 2rem; }
+        .login-box h1 { text-align: center; margin-bottom: 1.5rem; color: #1e3a8a; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .login-box h1 span.j3 { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1e3a8a; width: 48px; height: 48px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.4rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.35rem; font-weight: 500; color: #333; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.65rem; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #3b82f6; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn { padding: 0.7rem 1.25rem; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; font-weight: 500; }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%); color: white; }
+        .btn-primary:hover { opacity: 0.95; transform: translateY(-1px); }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+        .dashboard { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .dashboard h1 { margin-bottom: 1.5rem; color: #1e3a8a; display: flex; align-items: center; gap: 0.5rem; }
+        .dashboard h1 span.j3 { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1e3a8a; width: 48px; height: 48px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.4rem; }
+        .dashboard-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(30,58,138,0.1); border: 2px solid #fbbf24; }
+        .valor-devolucao-box { display: flex; flex-direction: column; gap: 0.2rem; }
+        .valor-devolucao-label { font-size: 0.9rem; color: #64748b; }
+        .valor-devolucao-valor { font-size: 1.5rem; font-weight: bold; color: #1e3a8a; }
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(30,58,138,0.12); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; text-align: center; border: 2px solid transparent; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(30,58,138,0.2); border-color: #fbbf24; }
+        .card-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+        .card-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 0.35rem; color: #1e3a8a; }
+        .card-description { color: #64748b; font-size: 0.85rem; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); overflow: auto; }
+        .modal-content { background: white; margin: 4% auto; padding: 1.5rem; border-radius: 12px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(30,58,138,0.25); border: 2px solid #fbbf24; }
+        .modal-large { max-width: 900px; }
+        .modal-content h2 { color: #1e3a8a; margin-bottom: 1.25rem; }
+        .close { color: #94a3b8; float: right; font-size: 1.75rem; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #1e3a8a; }
+        .table-container { overflow-x: auto; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        table th, table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        table th { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; font-weight: 600; }
+        table tr:hover { background: #f8fafc; }
+        .status-setor { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.8rem; }
+        .status-setor.status-sac { background: #dbeafe; color: #1e3a8a; }
+        .status-setor.status-diretoria { background: #fef3c7; color: #92400e; }
+        .status-setor.status-devolucao { background: #d1fae5; color: #065f46; }
+        .filtros-produtos { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0; }
+        .filtros-produtos .filtro-input { padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; min-width: 120px; }
+        .empty-list { padding: 1.5rem; text-align: center; color: #64748b; }
+        .estoque-info { background: #f1f5f9; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; }
+        .aviso-relatorio { padding: 0.75rem; background: #fef3c7; border-radius: 8px; border-left: 4px solid #f59e0b; margin: 0.5rem 0; }
+        .checkbox-item { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0; }
+        .checkbox-item input { width: auto; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="telaLogin" class="login-page">
+        <div class="login-box">
+            <h1><span class="j3">J3</span> Sistema de Chamados</h1>
+            <form id="formLogin">
+                <div class="form-group">
+                    <label for="loginNome">Nome:</label>
+                    <input type="text" id="loginNome" placeholder="Seu nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginSenha">Senha:</label>
+                    <input type="password" id="loginSenha" placeholder="Mín. 8 caracteres" minlength="8" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+            </form>
+            <p style="margin-top:1rem; font-size:0.85rem; color:#64748b; text-align:center;">Versão HTML – dados salvos no navegador (localStorage).</p>
+        </div>
+    </div>
+
+    <!-- App (após login) -->
+    <div id="app" class="hide">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">Sistema de Chamados J3</div>
+                <div class="nav-menu">
+                    <a href="#" class="nav-link" onclick="mostrarDashboard(); return false;">Dashboard</a>
+                    <span class="nav-user" id="navUserName">Usuário</span>
+                    <a href="#" class="nav-link" onclick="sair(); return false;">Sair</a>
+                </div>
+            </div>
+        </nav>
+        <main class="main-content">
+            <div class="dashboard">
+                <h1><span class="j3">J3</span> Dashboard</h1>
+                <div class="dashboard-top">
+                    <div class="valor-devolucao-box">
+                        <span class="valor-devolucao-label">Total em Devolução</span>
+                        <span id="valorDevolucao" class="valor-devolucao-valor">R$ 0,00</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="abrirEditarPerfil()">Editar perfil</button>
+                </div>
+                <div class="dashboard-cards">
+                    <div class="card" onclick="abrirChamado()">
+                        <div class="card-icon">📝</div>
+                        <div class="card-title">Abrir Novo Chamado</div>
+                        <div class="card-description">Cadastrar um novo chamado de reclamação</div>
+                    </div>
+                    <div class="card" onclick="consultarChamados()">
+                        <div class="card-icon">🔍</div>
+                        <div class="card-title">Consultar Chamados</div>
+                        <div class="card-description">Visualizar e gerenciar chamados existentes</div>
+                    </div>
+                    <div class="card" onclick="verProdutos()">
+                        <div class="card-icon">📦</div>
+                        <div class="card-title">Produtos em Devolução</div>
+                        <div class="card-description">Produtos cadastrados no setor de devolução</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Novo Chamado -->
+    <div id="modalChamado" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalChamado')">&times;</span>
+            <h2>Novo Chamado</h2>
+            <form id="formChamado">
+                <div class="form-row">
+                    <div class="form-group"><label>Empresa:</label><input type="text" id="nome_empresa" required></div>
+                    <div class="form-group"><label>Telefone:</label><input type="text" id="telefone" required></div>
+                </div>
+                <div class="form-group"><label>Endereço:</label><textarea id="endereco" rows="2" required></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Data e Hora:</label><input type="datetime-local" id="data_horario" required></div>
+                    <div class="form-group"><label>Prioridade:</label><select id="prioridade_chamado"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option></select></div>
+                </div>
+                <div class="form-group"><label>Setor:</label><select id="setor_id" required><option value="">Selecione...</option><option value="1">SAC</option><option value="2">Diretoria</option><option value="3">Devolução</option></select></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Tipo do Produto:</label><input type="text" id="tipo_produto" required></div>
+                    <div class="form-group"><label>Valor (ex: 10,50):</label><input type="text" id="valor_produto" placeholder="0,00" inputmode="decimal"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Dados do Coletor:</label><input type="text" id="dados_coletor" placeholder="Nome do coletor"></div>
+                    <div class="form-group"><label>Data da Coleta:</label><input type="date" id="data_coleta"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Criar Chamado</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Consultar Chamado -->
+    <div id="modalConsultarChamado" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="fecharModal('modalConsultarChamado')">&times;</span>
+            <h2>Consultar Chamados</h2>
+            <div id="listaChamadosContainer"></div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhe Chamado -->
+    <div id="modalDetalheChamado" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="fecharModal('modalDetalheChamado')">&times;</span>
+            <h2 id="tituloDetalheChamado">Chamado</h2>
+            <div id="detalheChamadoConteudo"></div>
+        </div>
+    </div>
+
+    <!-- Modal Produtos -->
+    <div id="modalProdutos" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="fecharModal('modalProdutos')">&times;</span>
+            <h2>Produtos em Devolução</h2>
+            <div id="somaDevolucao" class="estoque-info"></div>
+            <button type="button" class="btn btn-primary" onclick="abrirModalNovoProduto()">Novo Produto</button>
+            <div class="filtros-produtos">
+                <input type="text" id="filtroProdutoBusca" class="filtro-input" placeholder="Nome ou coletor...">
+                <input type="date" id="filtroProdutoData" class="filtro-input" title="Data etiqueta">
+                <input type="text" id="filtroProdutoValor" class="filtro-input" placeholder="Valor mín. (10,50)" inputmode="decimal">
+                <button type="button" class="btn btn-primary" onclick="aplicarFiltrosProdutos()">Filtrar</button>
+                <button type="button" class="btn btn-secondary" onclick="limparFiltrosProdutos()">Limpar</button>
+            </div>
+            <div id="listaProdutos"></div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Produto -->
+    <div id="modalNovoProduto" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalNovoProduto')">&times;</span>
+            <h2>Novo Produto</h2>
+            <form id="formProduto">
+                <div class="form-group"><label>Descrição do Produto:</label><textarea id="descricao_produto" rows="2" required></textarea></div>
+                <div class="form-group"><label>Nome do Coletor:</label><input type="text" id="nome_coletor_produto" placeholder="Nome do coletor"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Data da Etiqueta:</label><input type="date" id="data_etiqueta"></div>
+                    <div class="form-group"><label>Número da Etiqueta:</label><input type="text" id="numero_etiqueta"></div>
+                    <div class="form-group"><label>Número da Doca:</label><input type="text" id="numero_doca" placeholder="Doca em que o produto chegou"></div>
+                </div>
+                <div class="form-group"><label>Valor (ex: 10,50):</label><input type="text" id="valor_produto_cadastro" placeholder="0,00" inputmode="decimal"></div>
+                <button type="submit" class="btn btn-primary">Cadastrar Produto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Editar Perfil -->
+    <div id="modalEditarPerfil" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalEditarPerfil')">&times;</span>
+            <h2>Editar perfil</h2>
+            <form id="formEditarPerfil">
+                <div class="form-group"><label>Nome:</label><input type="text" id="perfil_nome" required></div>
+                <div class="form-group"><label>E-mail:</label><input type="email" id="perfil_email" required></div>
+                <div class="form-group"><label>Nova senha (deixe em branco para não alterar):</label><input type="password" id="perfil_senha" minlength="8" placeholder="Mín. 8 caracteres"></div>
+                <div class="form-group"><label>Setor:</label><select id="perfil_setor"><option value="1">SAC</option><option value="2">Diretoria</option><option value="3">Devolução</option></select></div>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+(function() {
+    var SETORES = [{ id: 1, nome: 'SAC' }, { id: 2, nome: 'Diretoria' }, { id: 3, nome: 'Devolução' }];
+    var CHAMADOS_KEY = 'j3_chamados';
+    var PRODUTOS_KEY = 'j3_produtos';
+    var USER_KEY = 'j3_user';
+    var PROTOCOLO_COUNT_KEY = 'j3_protocolo_count';
+
+    function parseValorBR(str) {
+        if (!str || str === '') return 0;
+        var s = String(str).trim().replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+        var n = parseFloat(s);
+        return isNaN(n) ? 0 : n;
+    }
+    function formatValorBR(n) {
+        var num = Number(n);
+        if (isNaN(num)) return '0,00';
+        return num.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function getChamados() {
+        try { return JSON.parse(localStorage.getItem(CHAMADOS_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function setChamados(arr) { localStorage.setItem(CHAMADOS_KEY, JSON.stringify(arr)); }
+    function getProdutos() {
+        try { return JSON.parse(localStorage.getItem(PRODUTOS_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function setProdutos(arr) { localStorage.setItem(PRODUTOS_KEY, JSON.stringify(arr)); }
+    function getUsuario() {
+        try { return JSON.parse(sessionStorage.getItem(USER_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function setUsuario(u) { sessionStorage.setItem(USER_KEY, JSON.stringify(u)); }
+
+    function gerarProtocolo() {
+        var count = parseInt(localStorage.getItem(PROTOCOLO_COUNT_KEY) || '0', 10) + 1;
+        localStorage.setItem(PROTOCOLO_COUNT_KEY, String(count));
+        var d = new Date();
+        var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+        return 'CHAM-' + y + m + day + '-' + String(count).padStart(4, '0');
+    }
+
+    function mostrarDashboard() {
+        document.getElementById('telaLogin').classList.add('hide');
+        document.getElementById('app').classList.remove('hide');
+        var u = getUsuario();
+        if (u) document.getElementById('navUserName').textContent = u.nome;
+        carregarValorDevolucao();
+    }
+
+    function sair() {
+        setUsuario(null);
+        document.getElementById('app').classList.add('hide');
+        document.getElementById('telaLogin').classList.remove('hide');
+    }
+
+    document.getElementById('formLogin').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var nome = document.getElementById('loginNome').value.trim();
+        var senha = document.getElementById('loginSenha').value;
+        if (!nome || senha.length < 8) { alert('Preencha nome e senha (mín. 8 caracteres).'); return; }
+        setUsuario({ id: 1, nome: nome, email: nome.toLowerCase().replace(/\s/g, '') + '@local', setor_id: 3 });
+        mostrarDashboard();
+    });
+
+    function carregarValorDevolucao() {
+        var prods = getProdutos();
+        var total = 0;
+        for (var i = 0; i < prods.length; i++) total += Number(prods[i].valor) || 0;
+        var el = document.getElementById('valorDevolucao');
+        if (el) el.textContent = 'R$ ' + formatValorBR(total);
+    }
+
+    function fecharModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+    function abrirModal(id) {
+        document.getElementById(id).style.display = 'block';
+    }
+
+    // ---- Chamados ----
+    function abrirChamado() {
+        document.getElementById('formChamado').reset();
+        document.getElementById('data_horario').value = new Date().toISOString().slice(0, 16);
+        abrirModal('modalChamado');
+    }
+    document.getElementById('formChamado').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var chamados = getChamados();
+        var valorStr = document.getElementById('valor_produto').value;
+        var chamado = {
+            id: chamados.length ? Math.max.apply(null, chamados.map(function(c) { return c.id; })) + 1 : 1,
+            protocolo: gerarProtocolo(),
+            nome_empresa: document.getElementById('nome_empresa').value,
+            telefone: document.getElementById('telefone').value,
+            endereco: document.getElementById('endereco').value,
+            data_horario: document.getElementById('data_horario').value,
+            prioridade: document.getElementById('prioridade_chamado').value,
+            setor_id: parseInt(document.getElementById('setor_id').value, 10),
+            tipo_produto: document.getElementById('tipo_produto').value,
+            valor_produto: parseValorBR(valorStr),
+            dados_coletor: document.getElementById('dados_coletor').value,
+            data_coleta: document.getElementById('data_coleta').value || null,
+            resolvido: false,
+            status: 'aberto',
+            created_at: new Date().toISOString()
+        };
+        chamados.push(chamado);
+        setChamados(chamados);
+        alert('Chamado ' + chamado.protocolo + ' criado.');
+        fecharModal('modalChamado');
+    });
+
+    function consultarChamados() {
+        var chamados = getChamados();
+        var html = '<div class="table-container"><table><thead><tr><th>Protocolo</th><th>Empresa</th><th>Prioridade</th><th>Data</th><th>Status</th><th></th></tr></thead><tbody>';
+        for (var i = 0; i < chamados.length; i++) {
+            var c = chamados[i];
+            var dataStr = c.data_horario ? new Date(c.data_horario).toLocaleString('pt-BR') : '-';
+            var statusClass = c.resolvido ? 'status-finalizado' : 'status-aberto';
+            var statusLabel = c.resolvido ? 'Resolvido' : 'Em andamento';
+            html += '<tr><td>' + (c.protocolo || '-') + '</td><td>' + (c.nome_empresa || '-') + '</td><td>' + (c.prioridade || 'media') + '</td><td>' + dataStr + '</td><td><span class="' + statusClass + '">' + statusLabel + '</span></td><td><button type="button" class="btn btn-primary btn-sm" onclick="verDetalheChamado(' + c.id + ')">Ver</button></td></tr>';
+        }
+        html += '</tbody></table></div>';
+        if (chamados.length === 0) html = '<p class="empty-list">Nenhum chamado cadastrado.</p>';
+        document.getElementById('listaChamadosContainer').innerHTML = html;
+        abrirModal('modalConsultarChamado');
+    }
+
+    window.verDetalheChamado = function(id) {
+        var chamados = getChamados();
+        var c = chamados.filter(function(x) { return x.id === id; })[0];
+        if (!c) return;
+        var setorNome = (SETORES.filter(function(s) { return s.id === c.setor_id; })[0] || {}).nome || 'N/A';
+        var html = '<p><strong>Protocolo:</strong> ' + (c.protocolo || '-') + '</p>';
+        html += '<p><strong>Empresa:</strong> ' + (c.nome_empresa || '-') + ' &nbsp; <strong>Telefone:</strong> ' + (c.telefone || '-') + '</p>';
+        html += '<p><strong>Endereço:</strong> ' + (c.endereco || '-') + '</p>';
+        html += '<p><strong>Data/Hora:</strong> ' + (c.data_horario ? new Date(c.data_horario).toLocaleString('pt-BR') : '-') + ' &nbsp; <strong>Prioridade:</strong> ' + (c.prioridade || 'media') + '</p>';
+        html += '<p><strong>Setor:</strong> ' + setorNome + '</p>';
+        html += '<p><strong>Tipo Produto:</strong> ' + (c.tipo_produto || '-') + ' &nbsp; <strong>Valor:</strong> R$ ' + formatValorBR(c.valor_produto) + '</p>';
+        html += '<p class="checkbox-item"><label><input type="checkbox" id="chkResolvido' + c.id + '" ' + (c.resolvido ? 'checked' : '') + ' onchange="marcarResolvidoHTML(' + c.id + ', this.checked)"> Resolvido</label></p>';
+        html += '<p><button type="button" class="btn btn-primary" onclick="gerarRelatorioHTML(' + c.id + ')">Gerar Relatório</button>';
+        if (c.resolvido) html += ' <button type="button" class="btn btn-danger" onclick="excluirChamadoHTML(' + c.id + ', \'' + (c.protocolo || '').replace(/'/g, "\\'") + '\')">Excluir chamado</button>';
+        html += '</p>';
+        document.getElementById('tituloDetalheChamado').textContent = 'Chamado ' + (c.protocolo || '');
+        document.getElementById('detalheChamadoConteudo').innerHTML = html;
+        fecharModal('modalConsultarChamado');
+        abrirModal('modalDetalheChamado');
+    };
+
+    window.gerarRelatorioHTML = function(id) {
+        var chamados = getChamados();
+        var c = chamados.filter(function(x) { return x.id === id; })[0];
+        if (!c) return;
+        var w = window.open('', '_blank');
+        w.document.write('<html><head><title>Relatório ' + (c.protocolo || '') + '</title><style>body{font-family:Segoe UI,sans-serif;padding:2rem;color:#1e3a8a;} h2{color:#1e3a8a;} table{border-collapse:collapse;} th,td{padding:0.5rem;text-align:left;border:1px solid #ddd;}</style></head><body><h2>Relatório do Chamado ' + (c.protocolo || '') + '</h2><p><strong>Empresa:</strong> ' + (c.nome_empresa || '-') + '</p><p><strong>Telefone:</strong> ' + (c.telefone || '-') + '</p><p><strong>Endereço:</strong> ' + (c.endereco || '-') + '</p><p><strong>Data/Hora:</strong> ' + (c.data_horario || '-') + '</p><p><strong>Tipo/Valor produto:</strong> ' + (c.tipo_produto || '-') + ' - R$ ' + formatValorBR(c.valor_produto) + '</p><p><strong>Resolvido:</strong> ' + (c.resolvido ? 'Sim' : 'Não') + '</p><p><small>Use Ctrl+P para imprimir ou salvar como PDF.</small></p></body></html>');
+        w.document.close();
+        w.focus();
+        setTimeout(function() { w.print(); }, 300);
+    };
+
+    window.marcarResolvidoHTML = function(id, resolvido) {
+        var chamados = getChamados();
+        for (var i = 0; i < chamados.length; i++) {
+            if (chamados[i].id === id) { chamados[i].resolvido = resolvido; break; }
+        }
+        setChamados(chamados);
+        verDetalheChamado(id);
+    };
+    window.excluirChamadoHTML = function(id, protocolo) {
+        if (!confirm('Excluir o chamado ' + protocolo + '? Esta ação não pode ser desfeita.')) return;
+        var chamados = getChamados().filter(function(c) { return c.id !== id; });
+        setChamados(chamados);
+        alert('Chamado excluído.');
+        fecharModal('modalDetalheChamado');
+        consultarChamados();
+    };
+
+    // ---- Produtos ----
+    var produtosCache = [];
+    function renderListaProdutos(lista) {
+        var container = document.getElementById('listaProdutos');
+        if (!container) return;
+        if (!lista || lista.length === 0) {
+            container.innerHTML = '<p class="empty-list">Nenhum produto encontrado.</p>';
+            return;
+        }
+        var statusOpts = [{ v: 'disponivel', l: 'Disponível' }, { v: 'finalizado', l: 'Finalizado' }, { v: 'ressarcido', l: 'Ressarcido' }, { v: 'devolvido', l: 'Devolvido' }];
+        var html = '<div class="table-container"><table><thead><tr><th>Descrição</th><th>Coletor</th><th>Nº Doca</th><th>Data Etiqueta</th><th>Nº Etiqueta</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
+        for (var i = 0; i < lista.length; i++) {
+            var p = lista[i];
+            var dataEtq = p.data_etiqueta ? new Date(p.data_etiqueta).toLocaleDateString('pt-BR') : 'N/A';
+            var opts = statusOpts.map(function(o) { return '<option value="' + o.v + '"' + (p.status === o.v ? ' selected' : '') + '>' + o.l + '</option>'; }).join('');
+            html += '<tr><td>' + (p.descricao || '') + '</td><td>' + (p.nome_coletor || '-') + '</td><td>' + (p.numero_doca || '-') + '</td><td>' + dataEtq + '</td><td>' + (p.numero_etiqueta || 'N/A') + '</td><td>R$ ' + formatValorBR(p.valor) + '</td><td><select onchange="atualizarStatusProdutoHTML(' + p.id + ', this.value)">' + opts + '</select></td><td><button type="button" class="btn btn-danger btn-sm" onclick="excluirProdutoHTML(' + p.id + ')">Excluir</button></td></tr>';
+        }
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }
+    function aplicarFiltrosProdutos() {
+        var busca = (document.getElementById('filtroProdutoBusca') && document.getElementById('filtroProdutoBusca').value) || '';
+        var data = (document.getElementById('filtroProdutoData') && document.getElementById('filtroProdutoData').value) || '';
+        var valorStr = (document.getElementById('filtroProdutoValor') && document.getElementById('filtroProdutoValor').value) || '';
+        busca = busca.trim().toLowerCase();
+        var valorMin = valorStr ? parseValorBR(valorStr) : 0;
+        var lista = (produtosCache || []).filter(function(p) {
+            if (busca) {
+                var desc = (p.descricao || '').toLowerCase();
+                var col = (p.nome_coletor || '').toLowerCase();
+                if (desc.indexOf(busca) === -1 && col.indexOf(busca) === -1) return false;
+            }
+            if (data) {
+                var dp = p.data_etiqueta ? (p.data_etiqueta + '').substring(0, 10) : '';
+                if (dp !== data) return false;
+            }
+            if (valorStr && (Number(p.valor) || 0) < valorMin) return false;
+            return true;
+        });
+        renderListaProdutos(lista);
+    }
+    function limparFiltrosProdutos() {
+        if (document.getElementById('filtroProdutoBusca')) document.getElementById('filtroProdutoBusca').value = '';
+        if (document.getElementById('filtroProdutoData')) document.getElementById('filtroProdutoData').value = '';
+        if (document.getElementById('filtroProdutoValor')) document.getElementById('filtroProdutoValor').value = '';
+        renderListaProdutos(produtosCache);
+    }
+    window.atualizarStatusProdutoHTML = function(id, status) {
+        var prods = getProdutos();
+        for (var i = 0; i < prods.length; i++) {
+            if (prods[i].id === id) { prods[i].status = status; break; }
+        }
+        setProdutos(prods);
+        produtosCache = prods;
+        renderListaProdutos(prods);
+        carregarValorDevolucao();
+    };
+    window.excluirProdutoHTML = function(id) {
+        if (!confirm('Excluir este produto? Esta ação não pode ser desfeita.')) return;
+        var prods = getProdutos().filter(function(p) { return p.id !== id; });
+        setProdutos(prods);
+        produtosCache = prods;
+        renderListaProdutos(prods);
+        carregarValorDevolucao();
+        document.getElementById('somaDevolucao').innerHTML = '<strong>Total Devolução:</strong> R$ ' + formatValorBR(prods.reduce(function(s, p) { return s + (Number(p.valor) || 0); }, 0));
+    };
+    function verProdutos() {
+        produtosCache = getProdutos();
+        var total = produtosCache.reduce(function(s, p) { return s + (Number(p.valor) || 0); }, 0);
+        document.getElementById('somaDevolucao').innerHTML = '<strong>Total Devolução:</strong> R$ ' + formatValorBR(total);
+        aplicarFiltrosProdutos();
+        abrirModal('modalProdutos');
+    }
+    function abrirModalNovoProduto() {
+        document.getElementById('formProduto').reset();
+        abrirModal('modalNovoProduto');
+    }
+    document.getElementById('formProduto').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var prods = getProdutos();
+        var id = prods.length ? Math.max.apply(null, prods.map(function(p) { return p.id; })) + 1 : 1;
+        var prod = {
+            id: id,
+            descricao: document.getElementById('descricao_produto').value,
+            nome_coletor: document.getElementById('nome_coletor_produto').value.trim() || null,
+            data_etiqueta: document.getElementById('data_etiqueta').value || null,
+            numero_etiqueta: document.getElementById('numero_etiqueta').value || null,
+            numero_doca: document.getElementById('numero_doca').value.trim() || null,
+            valor: parseValorBR(document.getElementById('valor_produto_cadastro').value),
+            setor_nome: 'Devolução',
+            status: 'disponivel'
+        };
+        prods.push(prod);
+        setProdutos(prods);
+        alert('Produto cadastrado.');
+        fecharModal('modalNovoProduto');
+        produtosCache = prods;
+        renderListaProdutos(prods);
+        document.getElementById('somaDevolucao').innerHTML = '<strong>Total Devolução:</strong> R$ ' + formatValorBR(prods.reduce(function(s, p) { return s + (Number(p.valor) || 0); }, 0));
+        carregarValorDevolucao();
+    });
+
+    // Editar perfil
+    function abrirEditarPerfil() {
+        var u = getUsuario();
+        if (u) {
+            document.getElementById('perfil_nome').value = u.nome || '';
+            document.getElementById('perfil_email').value = u.email || '';
+            document.getElementById('perfil_senha').value = '';
+            document.getElementById('perfil_setor').value = u.setor_id ? String(u.setor_id) : '3';
+        }
+        abrirModal('modalEditarPerfil');
+    }
+    document.getElementById('formEditarPerfil').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var u = getUsuario();
+        if (!u) return;
+        u.nome = document.getElementById('perfil_nome').value.trim();
+        u.email = document.getElementById('perfil_email').value.trim();
+        u.setor_id = parseInt(document.getElementById('perfil_setor').value, 10);
+        var senha = document.getElementById('perfil_senha').value;
+        if (senha && senha.length >= 8) u.senha = senha;
+        setUsuario(u);
+        document.getElementById('navUserName').textContent = u.nome;
+        alert('Perfil atualizado.');
+        fecharModal('modalEditarPerfil');
+    });
+
+    // Restaurar sessão
+    if (getUsuario()) {
+        mostrarDashboard();
+    }
+})();
+    </script>
+</body>
+</html>
